@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071827">
+  <meta name="description" content="AeroRadio — entraînement à la phraséologie aéronautique VFR et IFR, en français et en anglais.">
+  <title>AeroRadio — Aviation Radio Trainer</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="data/scenarios.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="AeroRadio accueil"><span class="brand-mark">✈</span><span>AERO<span>RADIO</span></span></a>
+    <span class="top-note">AVIATION RADIO TRAINER</span>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">TRAIN · COMMUNICATE · FLY</div>
+      <h1>La radio, <em>ça s’entraîne.</em></h1>
+      <p>Entraîne-toi à écouter, comprendre et répondre aux communications aéronautiques.</p>
+    </section>
+
+    <section class="workspace" aria-label="Simulateur">
+      <aside class="sidebar">
+        <div class="section-label">CHOISIS TON PARCOURS</div>
+        <div class="mode-list" role="group" aria-label="Parcours">
+          <button class="mode active" data-mode="vfr-fr"><span>🇫🇷</span><span><b>VFR · Français</b><small>Ph ยraséologie VFR</small></span><i>›</i></button>
+          <button class="mode" data-mode="vfr-en"><span>🇬🇧</span><span><b>VFR · English</b><small>VFR phraseology</small></span><i>›</i></button>
+          <button class="mode" data-mode="ifr-fr"><span>🇫🇷</span><span><b>IFR · Français</b><small>Ph ยraséologie IFR</small></span><i>›</i></button>
+          <button class="mode" data-mode="ifr-en"><span>🇬🇧</span><span><b>IFR · English</b><small>IFR phraseology</small></span><i>›</i></button>
+        </div>
+        <div class="progress-card">
+          <div class="section-label">TA PROGRESSION</div>
+          <div class="progress-number" id="progress-number">0 <small>/ 8</small></div>
+          <div class="progress-track"><span id="progress-bar"></span></div>
+          <p id="progress-copy">Scénarios terminés</p>
+        </div>
+      </aside>
+
+      <section class="trainer">
+        <div class="trainer-head">
+          <div><div class="section-label" id="scenario-category">VFR · FRANÇAIS</div><h2 id="scenario-title">Premier contact radio</h2></div>
+          <span class="level" id="scenario-level">DÉBUTANT</span>
+        </div>
+        <div class="scenario-meta"><span id="scenario-count">SCÉNARIO 1 / 2</span><span id="scenario-context">Au sol · Information</span></div>
+        <div class="radio-panel">
+          <div class="radio-top"><span class="live-dot"></span> TRANSMISSION · CONTRÔLEUR</div>
+          <p id="controller-line">Bienvenue sur AeroRadio. Sélectionne un parcours pour commencer.</p>
+          <button class="listen-button" id="listen-button" type="button">▶ Écouter la transmission</button>
+        </div>
+        <div class="response-block">
+          <label for="response">TA RÉPONSE RADIO</label>
+          <textarea id="response" rows="3" placeholder="Écris ta réponse ici, ou utilise le microphone…"></textarea>
+          <div class="response-actions">
+            <button class="secondary" id="mic-button" type="button">🎙 Parler</button>
+            <button class="primary" id="check-button" type="button">Analyser ma réponse <span>→</span></button>
+          </div>
+          <p class="mic-status" id="mic-status" aria-live="polite">La reconnaissance vocale dépend de ton navigateur et de ses autorisations micro.</p>
+        </div>
+        <div class="feedback" id="feedback" hidden aria-live="polite">
+          <div class="feedback-head"><b>RETOUR PÉDAGOGIQUE</b><span id="score"></span></div>
+          <p id="feedback-text"></p>
+          <div class="expected"><span>EXEMPLE DE RÉPONSE</span><p id="expected-line"></p></div>
+          <button class="primary next-button" id="next-button" type="button">Scénario suivant →</button>
+        </div>
+        <div class="trainer-foot"><button class="text-button" id="hint-button" type="button">Afficher un indice</button><p id="hint" hidden></p></div>
+      </section>
+    </section>
+    <section class="disclaimer"><b>Entraînement pédagogique uniquement.</b> Les exemples sont simplifiés et ne remplacent ni les textes réglementaires, ni la documentation aéronautique officielle, ni l’instruction dispensée par un professionnel. Ne pas utiliser pour des communications opérationnelles réelles.</section>
+  </main>
+  <footer><span>AERORADIO</span><span>Un entraînement à la phraséologie aéronautique</span><a href="https://github.com/alexenvol/AeroRadio">Code source GitHub</a></footer>
+</body>
+</html>
