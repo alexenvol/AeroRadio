@@ -22,7 +22,14 @@ Aucun compte ChatGPT, aucune connexion OpenAI, aucune clé API et aucun serveur 
 
 Le bouton « Écouter la voix » utilise la synthèse vocale fournie par le navigateur pour lire la réplique courante. Il s'agit d'une **voix synthétique de démonstration**, dont le rendu dépend du navigateur et des voix installées sur l'appareil. Ce n'est pas une voix humaine enregistrée ni un clonage vocal.
 
-L'objectif de voix humaines reconstituées à partir d'échantillons nécessitera un modèle de synthèse vocale dédié, des échantillons dont les locuteurs ont explicitement autorisé le clonage, ainsi qu'une étape de génération des fichiers audio. Cette fonctionnalité n'est pas encore intégrée. Aucun enregistrement de fréquence réelle ne doit être réutilisé sans autorisation.
+Le dépôt contient un script de préparation VoxCPM2 : `scripts/generate_voice_assets.py`. Il peut générer les 24 répliques contrôleur actuellement présentes dans les huit scénarios, en français et en anglais, à partir d'un WAV de référence autorisé. Exemple à exécuter dans un environnement local compatible :
+
+```bash
+python -m pip install -r scripts/voice-generation-requirements.txt
+python scripts/generate_voice_assets.py --all-scenarios --reference-wav /chemin/vers/ta-reference.wav --consent-confirmed
+```
+
+Le script écrit les fichiers WAV et le manifeste sous `audio/voices/`. **Ne pousse pas ces fichiers dans le dépôt public** : ils sont générés à partir de ta voix et constituent des données personnelles. Le site public utilise encore la voix de démonstration du navigateur tant que des fichiers vocaux ne sont pas disponibles. L'intégration privée et sûre des fichiers générés dans le site reste à finaliser. Le traitement radio VHF ne s'applique qu'aux fichiers audio générés, pas à la voix du navigateur.
 
 ## Conversation et fonctionnement autonome
 
