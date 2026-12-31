@@ -11,12 +11,14 @@ AUDIO_DIR = ROOT / "audio" / "library"
 CATALOG = ROOT / "audio" / "library.json"
 API = "https://commons.wikimedia.org/w/api.php"
 USER_AGENT = "AeroRadioAudioLibrary/1.0 (https://github.com/alexenvol/AeroRadio; educational reuse; contact via GitHub)"
-SEARCHES = ['"air traffic control" filetype:audio', '"ATC radio" filetype:audio',
-            'aviation radio communication filetype:audio', 'pilot radio airport filetype:audio',
-            'aircraft radio communication filetype:audio']
+CATEGORIES = ["Category:Audio files about air traffic control"]
+SEARCHES = ['ATIS filetype:audio', 'VOLMET filetype:audio',
+            'aviation radio communication filetype:audio', 'air traffic control radio filetype:audio']
 ALLOWED_EXT = {".ogg", ".oga", ".opus", ".mp3", ".flac", ".wav"}
-ALLOWED_MIME = {"audio/ogg", "audio/opus", "audio/mpeg", "audio/flac", "audio/wav", "audio/x-wav"}
+ALLOWED_MIME = {"audio/ogg", "audio/opus", "audio/mpeg", "audio/flac", "audio/wav", "audio/x-wav", "application/ogg"}
 MAX_BYTES, MAX_ITEMS = 12 * 1024 * 1024, 35
+EXCLUDE = ("crash", "accident", "collision", "hijack", "september 11", "9/11",
+           "terror", "attack", "disaster", "norad", "mayday")
 
 def request_json(params):
     url = API + "?" + urlencode(params)
@@ -62,7 +64,11 @@ def candidate_from_page(page):
     artist = meta(info, "Artist") or meta(info, "Credit") or "Auteur non indiqué dans les métadonnées"
     description = meta(info, "ImageDescription")
     searchable = (title + " " + description).lower()
-    if not any(k in searchable for k in ("aviation", "aircraft", "air traffic", "atc", "pilot", "airport", "radio", "cockpit", "aerodrome", "tower", "vfr", "ifr")):
+    if any(term in searchable for term in EXCLUDE):
+        return None
+    if not any(k in searchable for k in ("aviation", "aircraft", "air traffic", "atc", "pilot",
+                                         "airport", "radio", "cockpit", "aerodrome", "tower",
+                                         "atis", "volmet", "vfr", "ifr")):
         return None
     return {
         "title": title.removeprefix("File:"), "description": description, "artist": artist,
@@ -72,24 +78,38 @@ def candidate_from_page(page):
         "downloadUrl": info.get("url"),
     }
 
+def collect_pages(params):
+    data = request_json(params)
+    return data.get("query", {}).get("pages", [])
+
 def main():
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     old = json.loads(CATALOG.read_text("utf-8")) if CATALOG.exists() else {"items": []}
     items = old.get("items", [])
     known = {x.get("sourcePage") for x in items}
     candidates, seen_titles = [], set()
+    common = {
+        "action": "query", "format": "json", "formatversion": "2",
+        "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata",
+        "iiextmetadatafilter": "LicenseShortName|Artist|Credit|LicenseUrl|AttributionRequired|ImageDescription",
+        "maxlag": "5",
+    }
+    for category in CATEGORIES:
+        params = dict(common, generator="categorymembers", gcmtitle=category,
+                      gcmnamespace="6", gcmlimit="50")
+        for page in collect_pages(params):
+            title = page.get("title")
+            if title and title not in seen_titles:
+                seen_titles.add(title)
+                candidates.append(page)
+        time.sleep(3)
     for query in SEARCHES:
-        data = request_json({
-            "action": "query", "format": "json", "formatversion": "2",
-            "generator": "search", "gsrsearch": query, "gsrnamespace": "6",
-            "gsrlimit": "25", "prop": "imageinfo",
-            "iiprop": "url|size|mime|extmetadata",
-            "iiextmetadatafilter": "LicenseShortName|Artist|Credit|LicenseUrl|AttributionRequired|ImageDescription",
-            "maxlag": "5",
-        })
-        for page in data.get("query", {}).get("pages", []):
-            if page.get("title") not in seen_titles:
-                seen_titles.add(page.get("title"))
+        params = dict(common, generator="search", gsrsearch=query,
+                      gsrnamespace="6", gsrlimit="25")
+        for page in collect_pages(params):
+            title = page.get("title")
+            if title and title not in seen_titles:
+                seen_titles.add(title)
                 candidates.append(page)
         time.sleep(3)
     added = 0
