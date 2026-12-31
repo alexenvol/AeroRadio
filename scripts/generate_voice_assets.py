@@ -21,11 +21,12 @@ DEFAULT_LINES = [
     "F-HABC, confirmez votre destination ou vos intentions.",
     "F-HABC, bien reçu. Restez à l'écoute.",
 ]
-VOICE_STYLE = (
-    "French-speaking male air traffic controller, calm and professional, "
-    "natural metropolitan French accent, clear radio diction, measured pace, "
-    "restrained intonation, aviation VHF communication."
-)
+VOICE_STYLES = {
+    "vfr-fr": "French-speaking male air traffic controller, calm and professional, natural metropolitan French accent, clear radio diction, measured pace, restrained intonation, aviation VHF communication.",
+    "ifr-fr": "French-speaking male air traffic controller, calm and professional, natural metropolitan French accent, precise clear radio diction, measured pace, restrained intonation, aviation VHF communication.",
+    "vfr-en": "English-speaking male air traffic controller, calm and professional, clear standard aviation English, measured pace, restrained intonation, natural VHF radio communication.",
+    "ifr-en": "English-speaking male air traffic controller, calm and professional, precise standard aviation English, measured pace, restrained intonation, natural VHF radio communication.",
+}
 
 
 def slug(value: str) -> str:
@@ -66,7 +67,7 @@ def main() -> None:
     items: dict[str, str] = {}
 
     for index, phrase in enumerate(lines, start=1):
-        instruction = args.style or VOICE_STYLE
+        instruction = args.style or VOICE_STYLES[args.language]
         text = f"({instruction}){phrase}" if instruction else phrase
         kwargs = {
             "text": text,
