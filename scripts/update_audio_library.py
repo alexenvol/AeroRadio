@@ -33,13 +33,13 @@ def request_json(params):
             time.sleep(wait)
 
 def clean(value):
-    return re.sub(r"\\s+", " ", html.unescape(re.sub(r"<[^>]*>", " ", value or ""))).strip()
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]*>", " ", value or ""))).strip()
 
 def meta(info, key):
     return clean((info.get("extmetadata") or {}).get(key, {}).get("value", ""))
 
 def allowed_license(name):
-    n = re.sub(r"\\s+", " ", (name or "").strip().lower())
+    n = re.sub(r"\s+", " ", (name or "").strip().lower())
     if any(x in n for x in ("noncommercial", "non-commercial", "no derivatives", "no-derivatives", "nc-", "nd-")):
         return False
     return n.startswith(("cc0", "cc zero", "public domain", "cc by ", "cc by-sa "))
