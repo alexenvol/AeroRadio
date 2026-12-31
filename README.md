@@ -13,7 +13,7 @@ Aucun compte ChatGPT, aucune connexion OpenAI, aucune clé API et aucun serveur 
 - Quatre parcours : VFR français, VFR anglais, IFR français et IFR anglais.
 - Dialogues pilote-contrôleur en plusieurs échanges, avec progression tour par tour.
 - Réponses saisies au clavier ; la dictée vocale n'est activée que si le navigateur expose une reconnaissance vocale locale compatible.
-- Emplacement prévu pour des enregistrements humains stockés dans le dépôt et lus directement par le navigateur.
+- Bibliothèque audio alimentée automatiquement depuis Wikimedia Commons, avec lecture dans le navigateur et affichage des crédits/licences.
 - Exemples de réponses, indices et retours pédagogiques.
 - Progression conservée dans le stockage local du navigateur.
 
