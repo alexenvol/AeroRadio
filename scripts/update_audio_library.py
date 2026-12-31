@@ -131,7 +131,7 @@ def main():
         "policy": "Only audio files with a detected CC0, CC BY or CC BY-SA licence are mirrored. Verify each source page before reuse.",
         "items": items,
     }
-    CATALOG.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", "utf-8")
+    CATALOG.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", "utf-8")
     print(f"Library: {len(items)} item(s), {added} newly downloaded.")
 
 if __name__ == "__main__":
