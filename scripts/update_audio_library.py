@@ -12,8 +12,8 @@ CATALOG = ROOT / "audio" / "library.json"
 API = "https://commons.wikimedia.org/w/api.php"
 USER_AGENT = "AeroRadioAudioLibrary/1.0 (https://github.com/alexenvol/AeroRadio; educational reuse; contact via GitHub)"
 CATEGORIES = ["Category:Audio files about air traffic control"]
-SEARCHES = ['ATIS filetype:audio', 'VOLMET filetype:audio',
-            'aviation radio communication filetype:audio', 'air traffic control radio filetype:audio']
+SEARCHES = ['Atis Paris-Orly', 'LFBO atis', 'Volmet', 'ATIS filetype:audio',
+            'VOLMET filetype:audio', 'aviation radio communication filetype:audio']
 ALLOWED_EXT = {".ogg", ".oga", ".opus", ".mp3", ".flac", ".wav"}
 ALLOWED_MIME = {"audio/ogg", "audio/opus", "audio/mpeg", "audio/flac", "audio/wav", "audio/x-wav", "application/ogg"}
 MAX_BYTES, MAX_ITEMS = 12 * 1024 * 1024, 35
@@ -96,7 +96,7 @@ def main():
     }
     for category in CATEGORIES:
         params = dict(common, generator="categorymembers", gcmtitle=category,
-                      gcmnamespace="6", gcmlimit="50")
+                      gcmtype="file", gcmlimit="50")
         for page in collect_pages(params):
             title = page.get("title")
             if title and title not in seen_titles:
