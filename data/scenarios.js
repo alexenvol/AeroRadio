@@ -1,0 +1,19 @@
+/* Scénarios pédagogiques de démonstration. À valider et enrichir à partir des publications officielles avant diffusion comme contenu réglementaire. */
+window.AERORADIO_SCENARIOS = {
+"vfr-fr":[
+{id:"vfrfr-01",title:"Premier contact radio",level:"DÉBUTANT",context:"Au sol · Information",controller:"F-HABC, bonjour. Transmettez votre message.",hint:"Présente ton indicatif et indique clairement ton intention ou ta demande.",expected:"« Bonjour, F-HABC, avion léger au parking, information reçue, prêt à transmettre mon intention. »",keywords:["f-habc","bonjour"],explain:"Identifie-toi avec ton indicatif et formule un message bref, structuré et sans ambiguïté."},
+{id:"vfrfr-02",title:"Roulage",level:"DÉBUTANT",context:"Sol · Demande de roulage",controller:"F-HABC, quel est votre message ?",hint:"Indique ta position et demande les instructions de roulage vers le point d’attente.",expected:"« F-HABC, au parking, VFR local, demande instructions de roulage. »",keywords:["f-habc","parking","roulage"],explain:"Une demande de roulage doit permettre d’identifier l’aéronef, sa position et son intention."}
+],
+"vfr-en":[
+{id:"v fren-01",title:"Initial call",level:"BEGINNER",context:"Ground · First contact",controller:"G-ABCD, good morning. Pass your message.",hint:"State your callsign, position and request.",expected:"« Good morning, G-ABCD, light aircraft at the apron, request taxi instructions for a local VFR flight. »",keywords:["g-abcd","request","taxi"],explain:"Keep the initial call concise: callsign, position and intention."},
+{id:"v fren-02",title:"Taxi request",level:"BEGINNER",context:"Ground · Taxi",controller:"G-ABCD, say your request.",hint:"Give your parking position and ask for taxi instructions.",expected:"« G-ABCD, parked at the apron, request taxi instructions. »",keywords:["g-abcd","apron","taxi"],explain:"Use a concise request and listen carefully to the clearance or instruction."}
+],
+"ifr-fr":[
+{id:"ifrfr-01",title:"Demande de clairance",level:"INTERMÉDIAIRE",context:"Sol · Départ IFR",controller:"F-HXYZ, transmettez votre demande de clairance.",hint:"Donne l’indicatif, la destination et demande la clairance IFR. N’invente pas de route ni de niveau.",expected:"« F-HXYZ, demande clairance IFR à destination de [destination], prêt à copier. »",keywords:["f-hxyz","clairance","ifr"],explain:"La clairance réelle dépend de l’ATC et de la route autorisée. Ne jamais substituer cet exemple à une clairance réelle."},
+{id:"ifrfr-02",title:"Lecture d’une instruction",level:"INTERMÉDIAIRE",context:"En route · Instruction ATC",controller:"F-HXYZ, confirmez que vous avez reçu et compris mon instruction.",hint:"Accuse réception avec ton indicatif et demande une répétition si un élément n’est pas clair.",expected:"« F-HXYZ, instruction reçue. Pour confirmation, pouvez-vous répéter le niveau autorisé ? »",keywords:["f-hxyz","reçu"],explain:"Ne devine jamais un élément incertain : demande une répétition ou une clarification."}
+],
+"ifr-en":[
+{id:"ifren-01",title:"Requesting clearance",level:"INTERMEDIATE",context:"Ground · IFR departure",controller:"G-ABCD, pass your clearance request.",hint:"State your callsign, destination and request IFR clearance. Do not invent a route or level.",expected:"« G-ABCD, request IFR clearance to [destination], ready to copy. »",keywords:["g-abcd","request","ifr","clearance"],explain:"An actual clearance is issued by ATC. This training example is not an operational clearance."},
+{id:"ifren-02",title:"Clarifying an instruction",level:"INTERMEDIATE",context:"En route · ATC instruction",controller:"G-ABCD, confirm you have understood the instruction.",hint:"Acknowledge, and ask ATC to repeat any unclear element.",expected:"« G-ABCD, instruction copied. Say again the cleared level, please. »",keywords:["g-abcd","level"],explain:"Never guess an unclear instruction. Request clarification."}
+]
+};
