@@ -13,19 +13,19 @@ Aucun compte ChatGPT, aucune connexion OpenAI, aucune clé API et aucun serveur 
 - Quatre parcours : VFR français, VFR anglais, IFR français et IFR anglais.
 - Dialogues pilote-contrôleur en plusieurs échanges, avec progression tour par tour.
 - Réponses saisies au clavier ; la dictée vocale n'est activée que si le navigateur expose une reconnaissance vocale locale compatible.
-- Bibliothèque audio alimentée automatiquement depuis Wikimedia Commons, avec lecture dans le navigateur et affichage des crédits/licences.
+- Lecture de démonstration des répliques du contrôleur via la synthèse vocale intégrée au navigateur.
 - Exemples de réponses, indices et retours pédagogiques.
 - Progression conservée dans le stockage local du navigateur.
 
-## Voix humaines : état actuel
+## Voix : démonstration et objectif humain
 
-L'interface est prête à lire des fichiers audio locaux référencés dans les scénarios. **Aucun enregistrement humain n'est encore fourni** : le bouton audio l'indique au lieu de jouer une voix synthétique en la présentant comme humaine.
+Le bouton « Écouter la voix » utilise la synthèse vocale fournie par le navigateur pour lire la réplique courante. Il s'agit d'une **voix synthétique de démonstration**, dont le rendu dépend du navigateur et des voix installées sur l'appareil. Ce n'est pas une voix humaine enregistrée ni un clonage vocal.
 
-Les enregistrements devront être réalisés par des volontaires ayant donné leur accord pour leur diffusion. Consulter [audio/README.md](audio/README.md) pour le format et le nommage attendus. Aucun extrait de fréquence réelle ne doit être réutilisé sans autorisation.
+L'objectif de voix humaines reconstituées à partir d'échantillons nécessitera un modèle de synthèse vocale dédié, des échantillons dont les locuteurs ont explicitement autorisé le clonage, ainsi qu'une étape de génération des fichiers audio. Cette fonctionnalité n'est pas encore intégrée. Aucun enregistrement de fréquence réelle ne doit être réutilisé sans autorisation.
 
 ## Conversation et fonctionnement autonome
 
-Les dialogues et leur logique sont embarqués dans les fichiers JavaScript du site. Les échanges ne nécessitent ni modèle distant ni serveur. La dictée n'est proposée que via le mode local expérimental du navigateur ; si celui-ci n'est pas disponible ou si le pack linguistique local manque, il faut saisir la réponse au clavier. Le fonctionnement de la dictée dépend du navigateur et de son implémentation.
+Les dialogues et leur logique sont embarqués dans les fichiers JavaScript du site. Les échanges et la lecture vocale de démonstration ne nécessitent ni modèle distant ni serveur. La dictée n'est proposée que via le mode local expérimental du navigateur ; si celui-ci n'est pas disponible ou si le pack linguistique local manque, il faut saisir la réponse au clavier. Le fonctionnement de la dictée dépend du navigateur et de son implémentation.
 
 ## Évaluation
 
