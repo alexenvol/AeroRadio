@@ -44,7 +44,7 @@ def all_controller_lines() -> list[tuple[str, str, list[str]]]:
         for scenario in scenarios:
             scenario_id, turns_block = scenario.groups()
             lines = re.findall(r'controller:"((?:\\.|[^"\\])*)"', turns_block)
-            lines = [bytes(line, "utf-8").decode("unicode_escape") for line in lines]
+                lines = [json.loads('"' + line + '"') for line in lines]
             if lines:
                 result.append((mode, scenario_id, lines))
     return result
