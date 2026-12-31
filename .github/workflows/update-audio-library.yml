@@ -1,0 +1,39 @@
+name: Enrich AeroRadio audio library
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 17 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aeroradio-audio-library
+  cancel-in-progress: false
+
+jobs:
+  update-library:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Search Commons and download reusable audio
+        run: python scripts/update_audio_library.py
+      - name: Commit library updates
+        run: |
+          if git diff --quiet; then
+            echo "No new eligible audio files."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/library.json audio/library/
+          git commit -m "chore(audio): enrich Commons audio library"
+          git push
