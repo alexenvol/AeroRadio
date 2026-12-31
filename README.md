@@ -14,6 +14,7 @@ Aucun compte ChatGPT, aucune connexion OpenAI, aucune clé API et aucun serveur 
 - Dialogues pilote-contrôleur en plusieurs échanges, avec progression tour par tour.
 - Réponses saisies au clavier ; la dictée vocale n'est activée que si le navigateur expose une reconnaissance vocale locale compatible.
 - Lecture de démonstration des répliques du contrôleur via la synthèse vocale intégrée au navigateur.
+- Interrupteur « Son radio réaliste » pour appliquer un traitement VHF aux fichiers de voix générés : bande passante resserrée, compression, légère saturation et souffle discret.
 - Exemples de réponses, indices et retours pédagogiques.
 - Progression conservée dans le stockage local du navigateur.
 
