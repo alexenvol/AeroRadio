@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate arbitrary AeroRadio radio lines with a consistent VoxCPM2 voice.
+"""Generate AeroRadio controller voices with VoxCPM2 from an explicitly consented reference.
 
-Only use reference recordings whose speaker explicitly authorized cloning
-and this use. Reference audio remains local and is never copied to the repo.
+Reference recordings stay local. Never commit the reference WAV or generated personal
+voice assets to the public repository without separate, explicit publication consent.
 """
 from __future__ import annotations
 
@@ -16,16 +16,12 @@ from voxcpm import VoxCPM
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "audio" / "voices"
-DEFAULT_LINES = [
-    "F-HABC, bonjour. Transmettez votre message.",
-    "F-HABC, confirmez votre destination ou vos intentions.",
-    "F-HABC, bien reçu. Restez à l'écoute.",
-]
-VOICE_STYLES = {
-    "vfr-fr": "French-speaking male air traffic controller, calm and professional, natural metropolitan French accent, clear radio diction, measured pace, restrained intonation, aviation VHF communication.",
-    "ifr-fr": "French-speaking male air traffic controller, calm and professional, natural metropolitan French accent, precise clear radio diction, measured pace, restrained intonation, aviation VHF communication.",
-    "vfr-en": "English-speaking male air traffic controller, calm and professional, clear standard aviation English, measured pace, restrained intonation, natural VHF radio communication.",
-    "ifr-en": "English-speaking male air traffic controller, calm and professional, precise standard aviation English, measured pace, restrained intonation, natural VHF radio communication.",
+MODES = ("vfr-fr", "vfr-en", "ifr-fr", "ifr-en")
+CONTROLLER_STYLES = {
+    "vfr-fr": "French-speaking air traffic controller, same speaker identity as the reference, firm but calm, direct and rhythmic delivery, clear French aviation radio diction.",
+    "ifr-fr": "French-speaking air traffic controller, same speaker identity as the reference, firm, precise and measured delivery, clear French aviation radio diction.",
+    "vfr-en": "English-speaking air traffic controller, same speaker identity as the reference, firm but calm, direct and rhythmic delivery, clear standard aviation English radio diction.",
+    "ifr-en": "English-speaking air traffic controller, same speaker identity as the reference, firm, precise and measured delivery, clear standard aviation English radio diction.",
 }
 
 
@@ -36,70 +32,91 @@ def slug(value: str) -> str:
     return value
 
 
+def all_controller_lines() -> list[tuple[str, str, list[str]]]:
+    source = (ROOT / "data" / "scenarios.js").read_text(encoding="utf-8")
+    mode_matches = list(re.finditer(r'"(vfr-fr|vfr-en|ifr-fr|ifr-en)"\s*:\s*\[', source))
+    result: list[tuple[str, str, list[str]]] = []
+    for position, match in enumerate(mode_matches):
+        mode = match.group(1)
+        end = mode_matches[position + 1].start() if position + 1 < len(mode_matches) else source.rfind("\n]")
+        section = source[match.end():end]
+        scenarios = re.finditer(r'\{id:"([^"]+)"[\s\S]*?turns:\[([\s\S]*?)\]\}', section)
+        for scenario in scenarios:
+            scenario_id, turns_block = scenario.groups()
+            lines = re.findall(r'controller:"((?:\\.|[^"\\])*)"', turns_block)
+            lines = [bytes(line, "utf-8").decode("unicode_escape") for line in lines]
+            if lines:
+                result.append((mode, scenario_id, lines))
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", default="vfrfr-01")
-    parser.add_argument("--language", default="vfr-fr", choices=["vfr-fr", "vfr-en", "ifr-fr", "ifr-en"])
-    parser.add_argument("--speaker", default="atc-fr-01")
-    parser.add_argument("--text", action="append", help="Any sentence to synthesize. Repeat to generate several lines.")
-    parser.add_argument("--key", help="Manifest key suffix for a single custom sentence.")
-    parser.add_argument("--reference-wav", type=Path, help="Consented voice sample used to keep the same speaker identity.")
-    parser.add_argument("--reference-text", help="Exact transcript of the reference sample; enables the higher-fidelity prompt mode.")
-    parser.add_argument("--style", help="Optional delivery direction, e.g. 'slightly slower, reassuring tone'.")
+    parser.add_argument("--language", default="vfr-fr", choices=MODES)
+    parser.add_argument("--text", action="append", help="Sentence to synthesize; repeat for several lines.")
+    parser.add_argument("--all-scenarios", action="store_true", help="Generate every controller line in data/scenarios.js.")
+    parser.add_argument("--reference-wav", type=Path, required=True, help="Local WAV of the speaker who authorized this voice cloning.")
+    parser.add_argument("--reference-text", help="Exact transcript of the reference WAV; optional.")
+    parser.add_argument("--style", help="Optional delivery direction overriding the controller preset.")
     parser.add_argument("--consent-confirmed", action="store_true")
     args = parser.parse_args()
 
-    if args.reference_wav:
-        if not args.consent_confirmed:
-            parser.error("--reference-wav requires --consent-confirmed.")
-        if not args.reference_wav.is_file():
-            parser.error("Reference WAV not found.")
-    if args.reference_text and not args.reference_wav:
-        parser.error("--reference-text requires --reference-wav.")
+    if not args.consent_confirmed:
+        parser.error("--reference-wav requires --consent-confirmed.")
+    if not args.reference_wav.is_file():
+        parser.error("Reference WAV not found.")
+    if args.reference_text and not args.reference_text.strip():
+        parser.error("--reference-text cannot be empty.")
+    if args.all_scenarios and args.text:
+        parser.error("--all-scenarios cannot be combined with --text.")
 
-    lines = args.text or DEFAULT_LINES
-    if any(not line.strip() for line in lines):
-        parser.error("Every --text value must contain a sentence.")
+    if args.all_scenarios:
+        jobs = all_controller_lines()
+        if not jobs:
+            parser.error("No controller lines were found in data/scenarios.js.")
+    else:
+        lines = args.text or [
+            "F-HABC, bonjour. Transmettez votre message.",
+            "F-HABC, confirmez votre destination ou vos intentions.",
+            "F-HABC, bien reçu. Restez à l'écoute.",
+        ]
+        if any(not line.strip() for line in lines):
+            parser.error("Every --text value must contain a sentence.")
+        jobs = [(args.language, args.scenario, lines)]
 
     model = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False)
-    scenario_dir = OUT / args.language / slug(args.scenario)
-    scenario_dir.mkdir(parents=True, exist_ok=True)
-    items: dict[str, str] = {}
-
-    for index, phrase in enumerate(lines, start=1):
-        instruction = args.style or VOICE_STYLES[args.language]
-        text = f"({instruction}){phrase}" if instruction else phrase
-        kwargs = {
-            "text": text,
-            "cfg_value": 2.0,
-            "inference_timesteps": 10,
-            "seed": 4100 + index,
-        }
-        if args.reference_wav:
-            kwargs["reference_wav_path"] = str(args.reference_wav)
-            if args.reference_text:
-                kwargs["prompt_wav_path"] = str(args.reference_wav)
-                kwargs["prompt_text"] = args.reference_text
-
-        audio = model.generate(**kwargs)
-        filename = f"turn-{index:02d}.wav"
-        relative_path = Path("audio/voices") / args.language / slug(args.scenario) / filename
-        sf.write(ROOT / relative_path, audio, model.tts_model.sample_rate)
-        key_suffix = slug(args.key) if args.key and len(lines) == 1 else str(index)
-        key = f"{args.language}/{args.scenario}/{key_suffix}"
-        items[key] = relative_path.as_posix()
-        print(f"Generated {relative_path}")
-
     manifest_path = OUT / "manifest.json"
-    manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest = {"model": "OpenBMB/VoxCPM2", "items": {}}
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    manifest.setdefault("items", {}).update(items)
-    manifest_path.write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
-        encoding="utf-8",
-    )
+    manifest.setdefault("items", {})
+
+    for language, scenario, lines in jobs:
+        scenario_dir = OUT / language / slug(scenario)
+        scenario_dir.mkdir(parents=True, exist_ok=True)
+        for index, phrase in enumerate(lines, start=1):
+            instruction = args.style or CONTROLLER_STYLES[language]
+            kwargs = {
+                "text": f"({instruction}){phrase}",
+                "cfg_value": 2.0,
+                "inference_timesteps": 10,
+                "seed": 4100 + index,
+                "reference_wav_path": str(args.reference_wav.resolve()),
+            }
+            if args.reference_text:
+                kwargs["prompt_wav_path"] = str(args.reference_wav.resolve())
+                kwargs["prompt_text"] = args.reference_text
+            audio = model.generate(**kwargs)
+            filename = f"turn-{index:02d}.wav"
+            relative_path = Path("audio/voices") / language / slug(scenario) / filename
+            sf.write(ROOT / relative_path, audio, model.tts_model.sample_rate)
+            key = f"{language}/{scenario}/{index}"
+            manifest["items"][key] = relative_path.as_posix()
+            print(f"Generated {relative_path}")
+
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Updated {manifest_path}")
 
 
